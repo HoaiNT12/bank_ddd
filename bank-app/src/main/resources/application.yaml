@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: bank
+  datasource:
+    url: jdbc:h2:mem:bank_write;MODE=PostgreSQL;DATABASE_TO_UPPER=false
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  h2:
+    console:
+      enabled: true
+  sql:
+    init:
+      mode: always
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/bank_read
+    redis:
+      host: localhost
+      port: 6379
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      acks: all
+      retries: 10
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: bank-read-projection
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+
+bank:
+  kafka:
+    account-events-topic: bank.account-events
+  outbox:
+    publish-delay-ms: 1000
+  redis:
+    write-side-ttl-seconds: 30
+    projection-ttl-seconds: 300
+
+server:
+  port: 8080
